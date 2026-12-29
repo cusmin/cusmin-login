@@ -1,0 +1,13 @@
+/* Cusmin Login settings: the tabs and the white card under them. */
+.no-js .cusmin-tabs { display: none; }
+.cusmin-tabs { margin-top: 16px; }
+.cusmin-panel {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-top: 0;
+	padding: 4px 20px 8px;
+}
+.cusmin-panel .form-table { margin-top: 0; }
+.js .cusmin-panel:not(.is-active) { display: none; }
+.js .cusmin-panel-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.no-js .cusmin-panel { border-top: 1px solid #c3c4c7; margin-top: 16px; }

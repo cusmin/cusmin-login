@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (not released yet)
+
+- The settings page is now in three tabs: Logo, Colors and background, and Links below the form. All tabs are one form, so Save keeps every field. Without JavaScript the sections show one after another, as before.
+
 ## 1.0.0 (2026-12-29)
 
 First release.

@@ -1,7 +1,7 @@
 <?php
 /**
- * The settings: one option, the screen under Appearance → Login screen (Settings API), and the
- * rules every value passes before it is stored.
+ * The settings: one option, the screen under Appearance → Login screen (Settings API, one form
+ * shown in tabs), and the rules every value passes before it is stored.
  *
  * @package Cusmin\Login
  */
@@ -27,6 +27,13 @@ final class Settings {
 	);
 
 	const COLORS = array( 'background_color', 'form_color', 'button_color', 'text_color' );
+
+	/** Tab key => settings section. All tabs are one form, so Save keeps every field. */
+	const TABS = array(
+		'logo'   => 'cusmin_logo',
+		'colors' => 'cusmin_look',
+		'links'  => 'cusmin_links',
+	);
 
 	public static function hooks() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
@@ -169,6 +176,7 @@ final class Settings {
 		}
 		wp_enqueue_media();
 		wp_enqueue_style( 'wp-color-picker' );
+		wp_enqueue_style( 'cusmin-login-settings', plugins_url( 'admin/settings.css', CUSMIN_LOGIN_FILE ), array(), CUSMIN_LOGIN_VERSION );
 		wp_enqueue_script( 'cusmin-login-settings', plugins_url( 'admin/settings.js', CUSMIN_LOGIN_FILE ), array( 'jquery', 'wp-color-picker' ), CUSMIN_LOGIN_VERSION, true );
 		wp_localize_script(
 			'cusmin-login-settings',
@@ -189,11 +197,40 @@ final class Settings {
 		settings_errors(); // Only Settings screens print "Settings saved." by themselves.
 		echo '<p>' . esc_html__( 'Put your brand on the WordPress login page. Empty fields keep the WordPress look.', 'cusmin-login' ) . ' ';
 		echo '<a href="' . esc_url( wp_login_url() ) . '" target="_blank" rel="noopener">' . esc_html__( 'Preview login page', 'cusmin-login' ) . '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'cusmin-login' ) . '</span></a></p>';
-		echo '<form action="options.php" method="post">';
+		$tab = self::tab();
+		// Without JavaScript the tabs stay hidden and every section shows, one after another.
+		echo '<nav class="nav-tab-wrapper cusmin-tabs" aria-label="' . esc_attr__( 'Login screen sections', 'cusmin-login' ) . '">';
+		foreach ( self::tab_labels() as $key => $label ) {
+			$current = $key === $tab;
+			echo '<a href="' . esc_url( add_query_arg( 'tab', $key, self::url() ) ) . '" class="nav-tab' . ( $current ? ' nav-tab-active' : '' ) . '" data-tab="' . esc_attr( $key ) . '"' . ( $current ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		}
+		echo '</nav>';
+		echo '<form action="options.php" method="post" class="cusmin-form">';
 		settings_fields( self::GROUP );
-		do_settings_sections( self::PAGE );
+		foreach ( self::TABS as $key => $section ) {
+			echo '<section class="cusmin-panel' . ( $key === $tab ? ' is-active' : '' ) . '" data-tab="' . esc_attr( $key ) . '">';
+			echo '<h2 class="cusmin-panel-title">' . esc_html( self::tab_labels()[ $key ] ) . '</h2>';
+			echo '<table class="form-table" role="presentation">';
+			do_settings_fields( self::PAGE, $section );
+			echo '</table></section>';
+		}
 		submit_button();
 		echo '</form></div>';
+	}
+
+	private static function tab_labels() {
+		return array(
+			'logo'   => __( 'Logo', 'cusmin-login' ),
+			'colors' => __( 'Colors and background', 'cusmin-login' ),
+			'links'  => __( 'Links below the form', 'cusmin-login' ),
+		);
+	}
+
+	/** The open tab: ?tab= (kept after Save), else the first. */
+	private static function tab() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks which tab shows.
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+		return isset( self::TABS[ $tab ] ) ? $tab : 'logo';
 	}
 
 	/** One field, by type. Every value is escaped where it is printed. */

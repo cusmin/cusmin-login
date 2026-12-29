@@ -72,5 +72,16 @@ Its settings are deleted. Your logo and background image stay in the Media Libra
 
 == Changelog ==
 
+= 1.0.1 =
+* The settings page is now in three tabs: Logo, Colors and background, and Links below the form. Save keeps the fields of every tab.
+
 = 1.0.0 =
 * First release: logo, logo height and link, background color and image, form, text and button colors, corners, hide "Go to site" and "Lost your password?".
+
+== Upgrade Notice ==
+
+= 1.0.1 =
+The settings page is now in tabs. Your settings stay as they are.
+
+= 1.0.0 =
+Initial release
