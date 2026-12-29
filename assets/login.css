@@ -1,0 +1,145 @@
+/*
+ * Cusmin Login: the login page look. Loaded only when a setting is set.
+ *
+ * Every block applies only when its setting is on: Login::classes() adds the body class
+ * (cusmin-logo, cusmin-photo, ...) and Login::css() sets the values as --cusmin-* properties
+ * on body.login. The rules stay here; PHP only supplies values.
+ */
+
+/* Logo */
+.login.cusmin-logo h1 a {
+	background-image: var(--cusmin-logo);
+	background-size: contain;
+	background-position: center;
+	width: 100%;
+	max-width: 320px;
+	height: var(--cusmin-logo-height);
+}
+
+/* Background color and image */
+body.login.cusmin-bg {
+	background-color: var(--cusmin-bg);
+}
+
+body.login.cusmin-photo {
+	background-image: var(--cusmin-photo);
+	background-size: cover;
+	background-position: center;
+	background-attachment: fixed;
+}
+
+/* Over a photo the links get a light backing so they stay readable. */
+.login.cusmin-photo #nav,
+.login.cusmin-photo #backtoblog,
+.login.cusmin-photo .privacy-policy-page-link {
+	background: rgba(255, 255, 255, 0.88);
+	border-radius: 4px;
+	padding: 6px 12px;
+	width: fit-content;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.login.cusmin-photo .language-switcher #language-switcher {
+	background: rgba(255, 255, 255, 0.88);
+	border-radius: 4px;
+	padding: 8px 12px;
+}
+
+/* The backing makes them look like buttons, so no underline until hover or focus. */
+.login.cusmin-photo #nav a,
+.login.cusmin-photo #backtoblog a,
+.login.cusmin-photo .privacy-policy-page-link a {
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.login.cusmin-photo #nav a:hover,
+.login.cusmin-photo #nav a:focus,
+.login.cusmin-photo #backtoblog a:hover,
+.login.cusmin-photo #backtoblog a:focus,
+.login.cusmin-photo .privacy-policy-page-link a:hover,
+.login.cusmin-photo .privacy-policy-page-link a:focus {
+	text-decoration: underline;
+}
+
+/* On a plain background color the links take a color that reads on it. */
+.login.cusmin-bg:not(.cusmin-photo) #nav,
+.login.cusmin-bg:not(.cusmin-photo) #nav a,
+.login.cusmin-bg:not(.cusmin-photo) #backtoblog a,
+.login.cusmin-bg:not(.cusmin-photo) .privacy-policy-page-link a {
+	color: var(--cusmin-link);
+}
+
+.login.cusmin-bg:not(.cusmin-photo) #nav a:hover,
+.login.cusmin-bg:not(.cusmin-photo) #backtoblog a:hover,
+.login.cusmin-bg:not(.cusmin-photo) .privacy-policy-page-link a:hover {
+	color: var(--cusmin-link);
+	text-decoration: underline;
+}
+
+/* A hidden link leaves an empty box with its backing and spacing, so the box goes too. */
+.login.cusmin-hide-site #backtoblog,
+.login.cusmin-hide-lost #nav:not(:has(a)) {
+	display: none;
+}
+
+/* Form and text */
+.login.cusmin-form form {
+	background: var(--cusmin-form);
+	border-color: transparent;
+}
+
+.login.cusmin-text form label,
+.login.cusmin-text form p {
+	color: var(--cusmin-text);
+}
+
+/* Button: --cusmin-on is dark or white, whichever reads better on the button color. */
+.login.cusmin-button .button-primary,
+.login.cusmin-button .button-primary:hover,
+.login.cusmin-button .button-primary:focus,
+.login.cusmin-button .button-primary:active,
+.login.cusmin-button .language-switcher .button {
+	background: var(--cusmin-button);
+	border-color: var(--cusmin-button);
+	color: var(--cusmin-on);
+}
+
+.login.cusmin-button .button-primary:hover,
+.login.cusmin-button .button-primary:focus {
+	filter: brightness(0.92);
+}
+
+.login.cusmin-button .button-primary:focus {
+	box-shadow: 0 0 0 1px #fff, 0 0 0 3px var(--cusmin-button);
+}
+
+.login.cusmin-button input[type="text"]:focus,
+.login.cusmin-button input[type="password"]:focus,
+.login.cusmin-button input[type="email"]:focus,
+.login.cusmin-button input[type="checkbox"]:focus {
+	border-color: var(--cusmin-button);
+	box-shadow: 0 0 0 1px var(--cusmin-button);
+}
+
+.login.cusmin-button .button.wp-hide-pw .dashicons,
+.login.cusmin-button input[type="checkbox"]:checked::before {
+	color: var(--cusmin-button);
+}
+
+/* Corners: fields and buttons get half the radius of the boxes. */
+.login.cusmin-corners form,
+.login.cusmin-corners .message,
+.login.cusmin-corners .notice,
+.login.cusmin-corners #login_error,
+.login.cusmin-corners .success {
+	border-radius: var(--cusmin-radius);
+}
+
+.login.cusmin-corners input[type="text"],
+.login.cusmin-corners input[type="password"],
+.login.cusmin-corners input[type="email"],
+.login.cusmin-corners .button {
+	border-radius: calc(var(--cusmin-radius) / 2);
+}

@@ -1,0 +1,16 @@
+# Never ships to wordpress.org (bin/svn.mjs build). .git, .svn, .DS_Store, dist and svn.local.json never ship either.
+/.distignore
+/.gitignore
+/.gitattributes
+/.wordpress-org
+/wporg.json
+/README.md
+/CHANGELOG.md
+/bin
+/dev
+/tests
+.idea
+.vscode
+node_modules
+*.log
+*.zip
