@@ -1,3 +1,4 @@
 {
-	"slug": "cusmin-login"
+	"slug": "cusmin-login",
+	"build": "node bin/bundle-core.mjs"
 }

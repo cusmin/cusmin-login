@@ -1,18 +1,22 @@
 # Cusmin Login
 
-**Cusmin Login** puts your brand on the WordPress login page: logo, colors, background image and rounded corners, from one short settings page under **Appearance → Login screen**.
+**Cusmin Login** designs the WordPress login page from your brand: ready designs, seven layouts, your own words, a live preview, history and undo, under **Appearance → Login screen**.
 
 Download it from the [WordPress Plugin Directory](https://wordpress.org/plugins/cusmin-login/).
 
 ### Layout
 
-- `cusmin-login.php` boots the plugin; `src/Settings.php` is the settings page (Settings API, one option), `src/Login.php` adds the stylesheet and hooks on the login page.
-- `assets/login.css` is the login page stylesheet, `admin/settings.js` wires up the Media Library and the color picker.
-- `uninstall.php` deletes the option, on every site of a multisite network too.
+- `cusmin-login.php` boots the plugin and points core at `screen/` (the `cusmin_screen_folders` filter).
+- `src/` is the PHP: `Plugin.php` wiring, `Editor.php` the screen with its Design, History and Settings tabs, `Front.php` the login page, `Preview.php` the live preview, `Slim.php` the one-time move of the 1.0 settings.
+- `admin/editor.js` and `admin/editor.css` are the designer (plain JS, no build step); `assets/preview.js` runs in the preview frame.
+- `screen/` holds the login templates, defaults, schema and preview markup.
+- `features.json` lists the features and their stage (stable, or preview until switched on).
+- `lib/cusmin-core/` is the bundled Cusmin core, not in git: `node bin/bundle-core.mjs` builds it from `../../core` (its release build), and `bin/svn.mjs build` runs that first.
+- `uninstall.php` runs core's uninstall rule, on every site of a multisite network too.
 
 ### Releasing to wordpress.org
 
-This repo is the source; the wordpress.org SVN checkout only receives clean builds. No dependencies, just Node.
+This repo is the source; the wordpress.org SVN checkout only receives clean builds. No dependencies, just Node and the core repo next to this one.
 
 - `.distignore` lists the development files that never ship (this README, `bin/`, `.wordpress-org/` and so on).
 - `.wordpress-org/` holds the plugin page assets (banners, icons, screenshots, Playground blueprint); they go to SVN `assets/`.

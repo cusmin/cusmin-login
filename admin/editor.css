@@ -1,0 +1,69 @@
+/* Appearance → Login screen. Shares the Brand screen's look (WordPress admin colors and components;
+   the Cusmin look comes from core's cusmin-ui.css on .cusmin-styled). The subtabs, the Save row and the
+   color fields are core's (cusmin-ui.css, cusmin-color.css 1.2); here only the screen's own parts. */
+
+.cm-notice:empty { display: none; }
+.cm-notice { margin: 0 0 12px; padding: 8px 12px; border-inline-start: 4px solid #72aee6; background: #fff; }
+.cm-notice-success { border-color: #00a32a; }
+.cm-notice-warning { border-color: #dba617; }
+.cm-notice-error { border-color: #d63638; }
+
+.cm-login-editor { margin-top: 0; max-width: 1600px; }
+/* The settings and the preview, half and half. */
+.cm-login-editor .cm-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.cm-settings { min-width: 0; }
+.cm-subpanes { min-width: 0; padding: 16px 20px 20px; background: #fff; border: 1px solid #dcdcde; border-radius: 6px; }
+.cusmin-styled .cm-subpanes { padding: 18px 24px 22px; }
+.cm-subpane { display: flex; flex-direction: column; gap: 14px; }
+.cm-subpane[hidden] { display: none; }
+.cm-settings .cm-submit { margin-top: 4px; }
+
+.cm-field { display: flex; flex-direction: column; gap: 4px; }
+.cm-field-group { display: flex; flex-direction: column; gap: 14px; }
+.cm-field > label, .cm-label { font-weight: 500; }
+.cm-field .regular-text, .cm-field select { width: 100%; max-width: none; }
+.cm-help { margin: 0; color: #646970; font-size: 12px; }
+.cm-help:empty { display: none; }
+.cm-check { display: flex; align-items: center; gap: 6px; }
+.cm-field > label.cm-check { font-weight: 400; }
+
+/* Radio groups: one option per line (core 1.2 cusmin-ui.css .cm-choice; this is for an older core). */
+.cm-choice { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.cm-choice legend { font-weight: 500; padding: 0; margin-bottom: 6px; width: 100%; }
+
+.cm-sub { display: flex; flex-direction: column; gap: 14px; padding-inline-start: 12px; border-inline-start: 2px solid #f0f0f1; }
+.cm-sub[hidden], .cm-sub:empty { display: none; }
+.cm-range-value { float: inline-end; font-weight: 400; color: #646970; font-variant-numeric: tabular-nums; }
+.cm-field input[type=range] { width: 100%; }
+
+.cm-image { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cm-image img { max-height: 48px; max-width: 160px; padding: 4px; border: 1px solid #dcdcde; border-radius: 2px; background: repeating-conic-gradient(#f6f7f7 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+.cm-image-empty { color: #8c8f94; font-size: 12px; }
+.cm-remove { color: #b32d2e; }
+
+/* Core's color fields, at ACOS's size. */
+.cm-colors { display: flex; flex-direction: column; gap: 6px; }
+.cm-colors-heading { margin: 16px 0 6px; font-size: 13px; font-weight: 600; }
+.cm-field-group .cm-colors { margin-top: 8px; }
+.cm-field-group[hidden], .cm-colors[hidden], .cm-color[hidden] { display: none; }
+.cm-login-editor .cm-color { min-height: 40px; gap: 14px; grid-template-columns: 128px minmax(0, 1fr); font-size: 14px; line-height: 1.4; }
+.cm-login-editor .cm-color .cm-help { margin-top: 2px; font-size: 12.5px; line-height: 1.45; }
+.cm-login-editor .cm-color input.cm-hex { height: 40px; min-height: 40px; font-size: 13px; }
+.cm-contrast:empty { display: none; }
+.cm-warn { margin: 4px 0; color: #8a2424; }
+
+/* The preview. */
+.cm-stage { position: sticky; top: 46px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cm-viewport-wrap { position: relative; display: flex; justify-content: center; }
+.cm-viewport { position: relative; overflow: hidden; border: 1px solid #dcdcde; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+.cm-frame { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+[dir=rtl] .cm-frame { left: auto; right: 0; transform-origin: 100% 0; }
+.cm-frame-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #646970; background: rgba(255, 255, 255, .7); }
+.cm-frame-loading[hidden] { display: none; }
+
+/* Narrow screens: one column, the preview first; core's subtab strip wraps. */
+@media (max-width: 960px) {
+	.cm-login-editor .cm-columns { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+	.cm-stage { position: static; order: -1; }
+	.cm-subpanes, .cusmin-styled .cm-subpanes { padding: 14px 16px 18px; }
+}

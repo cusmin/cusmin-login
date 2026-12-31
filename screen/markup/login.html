@@ -1,0 +1,26 @@
+<!-- Preview markup of wp-login.php (WordPress 6.9–7.x) with the wrappers Cusmin Login adds.
+     {{key}} is filled with escaped text; <!--cm:if key-->…<!--cm:end--> is kept only when key is set. -->
+<h1 class="screen-reader-text">Log In</h1>
+<div id="login">
+	<h1 class="wp-login-logo"><a href="#">{{site_name}}</a></h1>
+	<!--cm:if intro_block--><div class="cm-intro"><!--cm:if heading--><h2 class="cm-heading">{{heading}}</h2><!--cm:end--><!--cm:if intro--><p>{{intro}}</p><!--cm:end--></div><!--cm:end-->
+	<form name="loginform" id="loginform" action="#" method="post">
+		<p>
+			<label for="user_login">{{login_label}}</label>
+			<input type="text" name="log" id="user_login" class="input" value="" size="20" autocapitalize="off" autocomplete="username">
+		</p>
+		<div class="user-pass-wrap">
+			<label for="user_pass">Password</label>
+			<div class="wp-pwd">
+				<input type="password" name="pwd" id="user_pass" class="input password-input" value="" size="20" autocomplete="current-password" spellcheck="false">
+				<button type="button" class="button button-secondary wp-hide-pw hide-if-no-js" aria-label="Show password"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>
+			</div>
+		</div>
+		<p class="forgetmenot"><input name="rememberme" type="checkbox" id="rememberme" value="forever"> <label for="rememberme">Remember Me</label></p>
+		<p class="submit"><input type="submit" name="wp-submit" id="wp-submit" class="button button-primary button-large" value="{{button_login}}"></p>
+	</form>
+	<!--cm:if lost_password--><p id="nav"><a class="wp-login-lost-password" href="#">Lost your password?</a></p><!--cm:end-->
+	<!--cm:if back_to_site--><p id="backtoblog"><a href="#">&larr; Go to {{site_name}}</a></p><!--cm:end-->
+	<!--cm:if privacy--><div class="privacy-policy-page-link"><a class="privacy-policy-link" href="#">Privacy Policy</a></div><!--cm:end-->
+</div>
+<!--cm:if footer--><p class="cm-footer">{{footer}}</p><!--cm:end-->

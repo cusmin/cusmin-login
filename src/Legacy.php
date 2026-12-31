@@ -1,19 +1,102 @@
 <?php
 /**
- * wp-login.php: assets/login.css with this site's values, the logo link and the hidden links.
- * The form itself is never replaced, so captcha, 2FA and security plugins keep working. With no
- * settings nothing is added and the page stays exactly as WordPress draws it.
+ * The 1.0 login page, kept for one case: another Cusmin plugin bundles an older copy of the shared
+ * core that cannot load this plugin's login screen (no cusmin_screen_folders filter), and that copy
+ * won. Then the 1.0 settings are not moved (the move would fail), wp-login.php keeps its 1.0 look
+ * from the old option (assets/login-1.0.css, as version 1.0 drew it), and admins see a notice
+ * asking them to update the other Cusmin plugins. Once a current core loads, 2.0 takes over and the
+ * move runs as usual.
  *
  * @package Cusmin\Login
  */
 
 namespace Cusmin\Login;
 
+use Cusmin\Core\V1\Data;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Login {
+final class Legacy {
+
+	/** Corner styles of version 1.0: key => radius of the form in pixels. */
+	const CORNERS = array(
+		''       => null,
+		'square' => 0,
+		'soft'   => 8,
+		'round'  => 16,
+	);
+
+	/** True when the loaded core can load this plugin's login screen. */
+	public static function core_ok() {
+		return method_exists( Data::class, 'folders' ) && isset( Data::folders()['login'] );
+	}
+
+	/**
+	 * True when the loaded core has $method on $class. An older 1.2.0 copy can win the load tie
+	 * and lack helpers added later (Standard::head, Standard::tabs); callers then draw their own.
+	 */
+	public static function has( $class, $method ) {
+		return class_exists( $class ) && method_exists( $class, $method );
+	}
+
+	/** Starts the 1.0 look (only when 1.0 settings are there) and the admin notice. */
+	public static function start() {
+		if ( is_array( get_option( Slim::OPTION, null ) ) ) {
+			self::hooks();
+		}
+		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
+		add_action( 'network_admin_notices', array( __CLASS__, 'notice' ) );
+	}
+
+	public static function notice() {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Cusmin Login needs a newer version of your other Cusmin plugins (for example Admin Color Scheme) to show its designer. Please update them. Until then, your login page keeps the look it had.', 'cusmin-login' ) . '</p></div>';
+	}
+
+	/** The 1.0 settings, cleaned on read as version 1.0 did. */
+	public static function settings() {
+		$input = get_option( Slim::OPTION, array() );
+		$input = is_array( $input ) ? $input : array();
+		$out   = array(
+			'logo_id'             => 0,
+			'logo_height'         => 84,
+			'logo_link'           => '',
+			'background_color'    => '',
+			'background_image_id' => 0,
+			'form_color'          => '',
+			'button_color'        => '',
+			'text_color'          => '',
+			'corners'             => '',
+			'hide_back_to_site'   => false,
+			'hide_lost_password'  => false,
+		);
+		foreach ( array( 'logo_id', 'background_image_id' ) as $key ) {
+			$id          = isset( $input[ $key ] ) && is_scalar( $input[ $key ] ) ? absint( $input[ $key ] ) : 0;
+			$out[ $key ] = $id && wp_attachment_is_image( $id ) ? $id : 0;
+		}
+		if ( isset( $input['logo_height'] ) && is_scalar( $input['logo_height'] ) && '' !== $input['logo_height'] ) {
+			$out['logo_height'] = min( 160, max( 24, absint( $input['logo_height'] ) ) );
+		}
+		if ( isset( $input['logo_link'] ) && is_string( $input['logo_link'] ) ) {
+			$link             = esc_url_raw( trim( $input['logo_link'] ), array( 'http', 'https' ) );
+			$out['logo_link'] = strlen( $link ) <= 500 ? $link : '';
+		}
+		foreach ( array( 'background_color', 'form_color', 'button_color', 'text_color' ) as $key ) {
+			$color       = isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? sanitize_hex_color( trim( $input[ $key ] ) ) : '';
+			$out[ $key ] = $color ? $color : '';
+		}
+		if ( isset( $input['corners'] ) && is_string( $input['corners'] ) && array_key_exists( $input['corners'], self::CORNERS ) ) {
+			$out['corners'] = $input['corners'];
+		}
+		foreach ( array( 'hide_back_to_site', 'hide_lost_password' ) as $key ) {
+			$out[ $key ] = ! empty( $input[ $key ] );
+		}
+		return $out;
+	}
 
 	public static function hooks() {
 		add_action( 'login_init', array( __CLASS__, 'init' ) );
@@ -32,7 +115,7 @@ final class Login {
 
 	/** Hides the links turned off in the settings. */
 	public static function init() {
-		$settings = Settings::get();
+		$settings = self::settings();
 		if ( $settings['hide_back_to_site'] ) {
 			add_filter( 'login_site_html_link', '__return_empty_string', 20 );
 		}
@@ -48,23 +131,23 @@ final class Login {
 
 	/** The stylesheet and this site's values, only when a setting is set. */
 	public static function styles() {
-		$style = self::style( Settings::get() );
+		$style = self::style( self::settings() );
 		if ( ! $style['classes'] ) {
 			return;
 		}
-		wp_enqueue_style( 'cusmin-login', plugins_url( 'assets/login.css', CUSMIN_LOGIN_FILE ), array( 'login' ), CUSMIN_LOGIN_VERSION );
+		wp_enqueue_style( 'cusmin-login-1', plugins_url( 'assets/login-1.0.css', CUSMIN_LOGIN_FILE ), array( 'login' ), CUSMIN_LOGIN_VERSION );
 		if ( $style['vars'] ) {
-			wp_add_inline_style( 'cusmin-login', self::declare( $style['vars'] ) );
+			wp_add_inline_style( 'cusmin-login-1', self::declare( $style['vars'] ) );
 		}
 	}
 
 	/** Turns on the blocks of assets/login.css for the settings that are set. */
 	public static function body_class( $classes ) {
-		return array_merge( (array) $classes, self::classes( Settings::get() ) );
+		return array_merge( (array) $classes, self::classes( self::settings() ) );
 	}
 
 	public static function header_url( $url ) {
-		$settings = Settings::get();
+		$settings = self::settings();
 		if ( '' !== $settings['logo_link'] ) {
 			return $settings['logo_link'];
 		}
@@ -76,7 +159,7 @@ final class Login {
 	 * wp-login.php prints this value as it is, so it is escaped here.
 	 */
 	public static function header_text( $text ) {
-		$settings = Settings::get();
+		$settings = self::settings();
 		if ( ! $settings['logo_id'] ) {
 			return $text;
 		}
@@ -89,7 +172,7 @@ final class Login {
 	 * reads. Colors are #RRGGBB (checked again here), image addresses go through css_url() and
 	 * sizes are whole numbers, so no value can end a rule or the style element.
 	 *
-	 * @param array $s Settings::sanitize() output.
+	 * @param array $s self::settings() output.
 	 * @return array{classes: string[], vars: array<string, string>}
 	 */
 	public static function style( $s ) {
@@ -144,9 +227,9 @@ final class Login {
 			$vars['on']     = self::readable( $button );
 		}
 
-		if ( '' !== $s['corners'] && isset( Settings::CORNERS[ $s['corners'] ] ) ) {
+		if ( '' !== $s['corners'] && isset( self::CORNERS[ $s['corners'] ] ) ) {
 			$on[]           = 'corners';
-			$vars['radius'] = (int) Settings::CORNERS[ $s['corners'] ] . 'px';
+			$vars['radius'] = (int) self::CORNERS[ $s['corners'] ] . 'px';
 		}
 
 		return array(
@@ -163,7 +246,7 @@ final class Login {
 	/**
 	 * Body classes for these settings, none when nothing is set.
 	 *
-	 * @param array $s Settings::sanitize() output.
+	 * @param array $s self::settings() output.
 	 * @return string[]
 	 */
 	public static function classes( $s ) {
@@ -174,7 +257,7 @@ final class Login {
 	 * The values line for these settings, e.g. body.login{--cusmin-button:#E75E3B;--cusmin-on:#1d2327},
 	 * '' when no setting has a value.
 	 *
-	 * @param array $s Settings::sanitize() output.
+	 * @param array $s self::settings() output.
 	 * @return string
 	 */
 	public static function css( $s ) {

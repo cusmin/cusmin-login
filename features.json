@@ -1,0 +1,55 @@
+{
+	"plugin": "cusmin-login",
+	"name": "Cusmin Login",
+	"about": "The features of this release. All of them are stable and always on.",
+	"build": "2.0.0",
+	"features": [
+		{
+			"id": "designer",
+			"name": "Login designer",
+			"flag": null,
+			"stage": "stable",
+			"blurb": "a live editor under Appearance → Login screen: layout, background, logo, box, colors and links, with safe mode and a fatal-error guard"
+		},
+		{
+			"id": "slim_upgrade",
+			"name": "Upgrade from 1.0",
+			"flag": null,
+			"stage": "stable",
+			"requires": [
+				"designer"
+			],
+			"blurb": "settings from Cusmin Login 1.0 move into the designer once, with a backup kept"
+		},
+		{
+			"id": "history",
+			"name": "History",
+			"flag": null,
+			"stage": "stable",
+			"requires": [
+				"designer"
+			],
+			"blurb": "the last 30 saves, with peek and restore"
+		},
+		{
+			"id": "import_export",
+			"name": "Import and export",
+			"flag": null,
+			"stage": "stable",
+			"requires": [
+				"designer"
+			],
+			"blurb": "export a design as a file and import it on another site, with a dry run first"
+		},
+		{
+			"id": "contrast_check",
+			"name": "Contrast check",
+			"flag": null,
+			"stage": "stable",
+			"requires": [
+				"designer"
+			],
+			"blurb": "a warning when text and background colors are hard to read"
+		}
+	]
+}

@@ -1,8 +1,18 @@
 # Changelog
 
-## 1.0.1 (not released yet)
+## 2.0.0 (not released yet)
 
-- The settings page is now in three tabs: Logo, Colors and background, and Links below the form. All tabs are one form, so Save keeps every field. Without JavaScript the sections show one after another, as before.
+The settings page becomes a designer with a live preview. 1.0.1 (settings in tabs) was never released.
+
+- **Appearance → Login screen**: settings beside a live preview of your login page, nothing live before Save. Subtabs: Layout, Background, Logo, Box, Colors, Links.
+- 7 layouts: centered, split, side panel left, side panel right, full bleed, minimal, classic.
+- Your own "Back to" text, your own registration page address, hide the Register, Lost your password and Back links, round logo.
+- Design, History and Settings tabs (core's standard tabs): restore and delete saves, export, import with a dry run, reset, and the WordPress look switch.
+- Background gradient of two colors (the full edition's keys); colors for the fields (`fields.text_color`, `fields.background_color`), the links under the form and their hover (`links.color`, `links.hover_color`), the split layout's form half (`colors.background`) and the Classic links box (`links.box`, `links.box_color`). "Brand kit" logo falls back to the brand name, then the site title, as text sized by the logo size.
+- Contrast warning (core's helper: each line is a color where it is really drawn; one fix passes on every surface that color is checked on, or a single note asks for a background change), safe mode (`?cusmin_safe=1`, `CUSMIN_SAFE_MODE`) and a fallback to the WordPress default when a design cannot be rendered.
+- The 1.0 settings move into the login design once (logo to the brand kit, colors as overrides for this screen) and are kept as `cusmin_login_settings_backup`. Fonts and spacing follow the 2.0 Classic layout.
+- Built on the bundled Cusmin core library (`lib/cusmin-core`, built by `bin/bundle-core.mjs`); the login templates and markup live in `screen/` and reach core through the `cusmin_screen_folders` filter. System and site fonts only; no font files ship.
+- Uninstall keeps the login design unless "Delete my designs too" is ticked.
 
 ## 1.0.0 (2026-12-29)
 

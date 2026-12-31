@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "name": "login",
+  "preset": "",
+  "tokens": {},
+  "content": {
+    "layout": "centered",
+    "split": { "side": "start", "ratio": 0.5, "media": "brand.background" },
+    "logo": { "source": "brand", "height": 56, "link": "home" },
+    "card": { "style": "elevated", "width": 380, "align": "center" },
+    "fields": { "style": "outlined", "label": "above" },
+    "button": { "style": "filled", "width": "full" },
+    "texts": { "heading": "", "intro": "", "login_label": "", "button_login": "", "footer": "" },
+    "links": { "back_to_site": true, "lost_password": true, "register": true, "privacy": true, "language_switcher": true, "box": true },
+    "background": { "source": "brand" },
+    "dark_mode": "auto"
+  },
+  "css": "",
+  "meta": { "updated": "", "source": "", "studio_id": null }
+}

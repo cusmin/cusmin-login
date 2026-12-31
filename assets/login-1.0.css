@@ -1,8 +1,8 @@
 /*
- * Cusmin Login: the login page look. Loaded only when a setting is set.
+ * Cusmin Login 1.0 login page look, used by 2.0 only while an older Cusmin core copy is loaded (src/Legacy.php).
  *
- * Every block applies only when its setting is on: Login::classes() adds the body class
- * (cusmin-logo, cusmin-photo, ...) and Login::css() sets the values as --cusmin-* properties
+ * Every block applies only when its setting is on: Legacy::classes() adds the body class
+ * (cusmin-logo, cusmin-photo, ...) and Legacy::css() sets the values as --cusmin-* properties
  * on body.login. The rules stay here; PHP only supplies values.
  */
 

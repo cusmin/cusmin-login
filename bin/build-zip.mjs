@@ -1,5 +1,5 @@
 // Builds dist/cusmin-login-{version}.zip, the file a site installs: the plugin without
-// development files, in the folder cusmin-login.
+// development files, in the folder cusmin-login, with the bundled core (node bin/bundle-core.mjs first).
 // No dependencies (Node 22+). Usage: node bin/build-zip.mjs
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve, dirname, relative } from 'node:path';
@@ -8,7 +8,11 @@ import { deflateRawSync, crc32 } from 'node:zlib';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SLUG = 'cusmin-login';
-const INCLUDE = ['cusmin-login.php', 'uninstall.php', 'readme.txt', 'LICENSE', 'src', 'admin', 'assets', 'languages'];
+const INCLUDE = ['cusmin-login.php', 'uninstall.php', 'readme.txt', 'LICENSE', 'features.json', 'src', 'admin', 'assets', 'screen', 'languages', 'lib'];
+if (!existsSync(join(ROOT, 'lib', 'cusmin-core', 'cusmin-core.php'))) {
+	console.error('lib/cusmin-core is missing: run node bin/bundle-core.mjs first');
+	process.exit(1);
+}
 
 const main = readFileSync(join(ROOT, 'cusmin-login.php'), 'utf8');
 const version = (main.match(/^\s*\*\s*Version:\s*(\S+)/m) || [])[1] || '0.0.0';

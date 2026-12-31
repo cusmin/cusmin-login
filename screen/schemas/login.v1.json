@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cusmin.com/schema/login/1.json",
+  "title": "Cusmin login screen design",
+  "description": "The design of every wp-login.php screen. Colors and fonts come from the brand kit unless overridden in tokens.",
+  "type": "object",
+  "required": ["schema", "name"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema": { "const": 1 },
+    "name": { "const": "login" },
+    "preset": { "type": "string", "maxLength": 60 },
+    "tokens": { "$ref": "#/$defs/tokens" },
+    "content": {
+      "type": "object",
+      "properties": {
+        "layout": { "enum": ["centered", "split", "full", "minimal", "side-panel", "classic"] },
+        "split": {
+          "type": "object",
+          "properties": {
+            "side": { "enum": ["start", "end"], "description": "Where the media panel sits (split, side-panel)." },
+            "ratio": { "type": "number", "minimum": 0.3, "maximum": 0.7, "description": "Share of the width taken by the media panel." },
+            "media": { "enum": ["brand.background", "color", "gradient"] }
+          }
+        },
+        "logo": {
+          "type": "object",
+          "properties": {
+            "source": { "enum": ["brand", "none", "wordpress"] },
+            "image_id": { "type": "integer", "minimum": 0 },
+            "height": { "type": "integer", "minimum": 24, "maximum": 160, "description": "Size of the brand mark: the logo height, or the name at about 0.43 of it when there is no logo." },
+            "link": { "type": "string", "maxLength": 300, "pattern": "^(home|none|https?://.+|/.*)$" }
+          }
+        },
+        "card": {
+          "type": "object",
+          "properties": {
+            "style": { "enum": ["elevated", "outlined", "flat", "glass"] },
+            "width": { "type": "integer", "minimum": 300, "maximum": 520 },
+            "align": { "enum": ["start", "center", "end"] }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "properties": {
+            "style": { "enum": ["outlined", "filled", "underline"] },
+            "label": { "enum": ["above", "small"] },
+            "text_color": { "type": "string", "pattern": "^(#[0-9A-Fa-f]{6})?$", "description": "Text typed in the fields. Empty: the text color." },
+            "background_color": { "type": "string", "pattern": "^(#[0-9A-Fa-f]{6})?$", "description": "Behind the text in the fields. Empty: as the field style sets it." }
+          }
+        },
+        "button": {
+          "type": "object",
+          "properties": {
+            "style": { "enum": ["filled", "outline", "soft"] },
+            "width": { "enum": ["full", "auto"] }
+          }
+        },
+        "texts": {
+          "type": "object",
+          "description": "Empty text keeps the WordPress text, so translations keep working.",
+          "properties": {
+            "heading": { "type": "string", "maxLength": 120 },
+            "intro": { "type": "string", "maxLength": 400 },
+            "login_label": { "type": "string", "maxLength": 80 },
+            "button_login": { "type": "string", "maxLength": 40 },
+            "footer": { "type": "string", "maxLength": 400 },
+            "back_to_site": { "type": "string", "maxLength": 80 }
+          }
+        },
+        "links": {
+          "type": "object",
+          "properties": {
+            "back_to_site": { "type": "boolean" },
+            "lost_password": { "type": "boolean" },
+            "register": { "type": "boolean" },
+            "privacy": { "type": "boolean" },
+            "language_switcher": { "type": "boolean" },
+            "register_url": { "type": "string", "maxLength": 300 },
+            "box": { "type": "boolean", "description": "Classic layout: the small box behind the links under the form. Off: the links only." },
+            "box_color": { "type": "string", "pattern": "^(#[0-9A-Fa-f]{6})?$", "description": "Classic layout: the color of that box. Empty: the box color, slightly see-through." },
+            "color": { "type": "string", "pattern": "^(#[0-9A-Fa-f]{6})?$", "description": "The color of the links under the form (Lost your password?, Register, Back to site). Empty: as the layout draws them." },
+            "hover_color": { "type": "string", "pattern": "^(#[0-9A-Fa-f]{6})?$", "description": "The color of those links under the pointer or in focus. Empty: the same color, underlined." }
+          }
+        },
+        "background": {
+          "type": "object",
+          "properties": {
+            "source": { "enum": ["brand", "own"] },
+            "type": { "enum": ["color", "image", "gradient"] },
+            "image_id": { "type": "integer", "minimum": 0 },
+            "overlay": { "type": "number", "minimum": 0, "maximum": 0.9 },
+            "position": { "enum": ["center", "top", "bottom", "start", "end"] }
+          }
+        },
+        "dark_mode": { "enum": ["auto", "off", "always"] }
+      }
+    },
+    "css": { "type": "string", "maxLength": 10240 },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "updated": { "type": "string" },
+        "source": { "enum": ["", "editor", "import", "rest", "ability", "agent", "studio", "defaults", "migration", "restore", "preview"] },
+        "studio_id": { "type": ["string", "null"] },
+        "user": { "type": "integer", "minimum": 0 }
+      }
+    }
+  },
+  "$defs": {
+    "tokens": {
+      "type": "object",
+      "description": "Overrides of brand values for this screen only, as dotted paths, e.g. {\"colors.background\": \"#0F2A20\"}.",
+      "propertyNames": { "pattern": "^(colors\\.(dark\\.)?[a-z_]+|fonts\\.(heading|body)\\.family|shape\\.(radius|shadow|density))$" },
+      "properties": {
+        "shape.radius": { "enum": ["none", "soft", "round"] },
+        "shape.shadow": { "enum": ["none", "subtle", "strong"] },
+        "shape.density": { "enum": ["compact", "comfortable"] },
+        "fonts.heading.family": { "type": "string", "pattern": "^[A-Za-z0-9 -]{1,60}$" },
+        "fonts.body.family": { "type": "string", "pattern": "^[A-Za-z0-9 -]{1,60}$" }
+      },
+      "patternProperties": {
+        "^colors\\.": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
+    }
+  }
+}
