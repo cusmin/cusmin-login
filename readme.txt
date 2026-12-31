@@ -93,6 +93,7 @@ Its settings are deleted. Your login design and its history stay, so installing 
 * New: show or hide "Register", your own "Go to site" text and your own registration page.
 * New: History and Settings tabs, with restore, export, import and reset.
 * New: a contrast check, and a safe fallback to the WordPress login page.
+* New: "Use default colors" clears this screen's own colors, so it follows your brand, then WordPress.
 * New: nothing on the login page changes until you save your first design.
 * Your 1.0 settings move into the designer by themselves and keep applying, on the Classic layout.
 

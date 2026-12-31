@@ -13,6 +13,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+if ( ! is_readable( __DIR__ . '/lib/cusmin-core/src/Uninstall.php' ) ) {
+	return; // The shared library is missing, so there is nothing to tidy with it.
+}
 require_once __DIR__ . '/lib/cusmin-core/src/Uninstall.php';
 
 \Cusmin\Core\V1\Uninstall::run(

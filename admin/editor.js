@@ -722,6 +722,26 @@
 		flag('logo.round', __('Round the logo corners too'))
 	]);
 
+	// "Use default colors": every color of the Colors subtab back to empty (the brand's, else WordPress's),
+	// also the ones a move from 1.0 pinned to WordPress's colors: look_1_0_wp keeps only "corners" (no color),
+	// so the WordPress look of links, button, form and text goes too. Shown live; stored with Save.
+	var OWN_COLORS = ['fields.text_color', 'fields.background_color', 'links.color', 'links.hover_color', 'links.box_color'];
+	function ownColors() {
+		var wp = get('look_1_0_wp');
+		return COLORS.some(function (c) { return token('colors.' + c[0]) !== undefined; }) ||
+			OWN_COLORS.some(function (p) { return !!get(p); }) ||
+			(Array.isArray(wp) && wp.some(function (w) { return w !== 'corners'; }));
+	}
+	var resetColors = el('button', { type: 'button', class: 'button', text: __('Use default colors'), onclick: function () {
+		if (state.doc.tokens && !Array.isArray(state.doc.tokens)) COLORS.forEach(function (c) { delete state.doc.tokens['colors.' + c[0]]; });
+		OWN_COLORS.forEach(function (p) { put(p, undefined); });
+		var wp = get('look_1_0_wp');
+		if (Array.isArray(wp)) put('look_1_0_wp', wp.filter(function (w) { return w === 'corners'; }));
+		colorRows = colorRows.filter(function (r) { return r.isConnected; });
+		colorRows.forEach(function (r) { r._draw(); });
+		changed();
+	} });
+
 	// Colors, with the contrast check under them. The links box color shows on Classic with its box on.
 	var linksBoxColor = colorRow(['links_box', __('Links box'), __('Classic layout: behind the links. Empty: the box color, slightly see-through.'), null, { path: 'links.box_color', fallback: function () { return effective('colors.surface'); }, against: 'link_color' }]);
 	subtab('colors', __('Colors'), [
@@ -738,6 +758,7 @@
 			colorRow(['link_hover', __('Links on hover'), __('Under the pointer or in focus. Empty: the same color, underlined.'), null, { path: 'links.hover_color', fallback: function () { return color('link_color'); }, against: 'links_bg' }]),
 			linksBoxColor
 		]),
+		el('p', { class: 'cm-colors-reset' }, [resetColors]),
 		contrastBox
 	]);
 
@@ -746,6 +767,7 @@
 		check('links.box', __('A box behind the links'), __('Classic layout: “Lost your password?” and “Back to site” under the form. Off: the links only. Its color is under Colors.'))
 	]);
 	function drawLinksBox() {
+		resetColors.disabled = !ownColors();
 		linksBox.hidden = get('layout') !== 'classic';
 		linksBoxColor.hidden = get('layout') !== 'classic' || get('links.box') === false;
 	}
