@@ -28,6 +28,8 @@ The login page is the first thing your clients, members and team see. Cusmin Log
 * **Links:** show or hide "Go to site", "Register" and "Lost your password?", write your own "Go to site" text, and send "Register" to your own registration page. On the classic layout, give the links their own little box color, or no box at all.
 * **Contrast check:** a gentle warning when text would be hard to read where it really sits, with a color that reads well on every place it is used, or a quiet hint to change a background when no single color can.
 
+For more ideas and CSS examples, read our guide to [customizing the WordPress login page logo, background and colors](https://cusmin.com/blog/how-to-add-wordpress-login-background-image/).
+
 = History, export and import =
 
 Every save is kept in the **History** tab, so you can look back and restore an earlier design. The **Settings** tab exports a design as a file and imports it on another site, with a check of what will change first. It can also leave out the Cusmin look of the editor, if you prefer the plain WordPress look.
@@ -47,6 +49,10 @@ Every save is kept in the **History** tab, so you can look back and restore an e
 3. Change what you like on the Design tab and click **Save**.
 
 == Frequently Asked Questions ==
+
+= Where do I find my WordPress login page? =
+
+On most sites, add `/wp-login.php` to your WordPress site address. See [how the WordPress login page works](https://cusmin.com/blog/what-is-the-wordpress-login-page/) for other ways to open it and common sign-in problems.
 
 = I used Cusmin Login 1.0. Will my login page change? =
 
@@ -74,14 +80,16 @@ Yes. Each site has its own design under **Appearance → Login screen**. One thi
 
 = What happens when I uninstall it? =
 
-Its settings are deleted. Your login design and its history stay, so installing it again brings them back. To delete them too, tick **Delete my designs too** on the Settings tab before you uninstall. Your logo and background image stay in the Media Library.
+Your login design and its history stay, so installing the plugin again brings them back. To remove them when deleting the plugin, turn on **Delete my saved settings too** in Settings. A design another installed Cusmin plugin uses is kept. Your logo and background image stay in the Media Library.
 
 == Screenshots ==
 
 1. The Design tab under Appearance → Login screen: settings on the left, the live preview on the right.
-2. The finished login page, in a café's own colours and logo.
-3. The History tab: restore an earlier save.
+2. The finished login page with a custom gradient.
+3. The Split layout in the live preview.
 4. The same login page on a phone.
+5. Set the gradient’s start and end colors in the Background tab.
+6. Brand colors with a separate column for the colors in use.
 
 == Changelog ==
 

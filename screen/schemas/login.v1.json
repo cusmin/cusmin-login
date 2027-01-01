@@ -90,7 +90,9 @@
             "type": { "enum": ["color", "image", "gradient"] },
             "image_id": { "type": "integer", "minimum": 0 },
             "overlay": { "type": "number", "minimum": 0, "maximum": 0.9 },
-            "position": { "enum": ["center", "top", "bottom", "start", "end"] }
+            "position": { "enum": ["center", "top", "bottom", "start", "end"] },
+            "start_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "end_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
           }
         },
         "dark_mode": { "enum": ["auto", "off", "always"] }

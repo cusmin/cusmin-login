@@ -1,5 +1,5 @@
 {
 	"about": "The cusmin-core this plugin ships: a core commit and the release version it builds (core: tools/plugin-bundle-core.mjs --pin). Every package (SVN build, zip) bundles core from this commit, never from the working copy. Set it after core commits the release.",
-	"commit": "f88f6af1e0ca370718f9b2ab8c660741a8ce4e4e",
-	"version": "1.2.0"
+	"commit": "a6e57ca658b9fc465da2b7be6764fe1edb63b767",
+	"version": "1.2.2"
 }

@@ -16,7 +16,7 @@
 {{#if content.layout == split}}
 {{root}}::before{content:"";position:fixed;top:0;bottom:0;width:{{media_ratio}};background-color:var(--cm-color-primary);background-size:cover;background-position:var(--cm-bg-position);
 {{#if content.split.media == brand.background}}background-image:linear-gradient(var(--cm-bg-overlay),var(--cm-bg-overlay)),var(--cm-bg-image){{/if}}
-{{#if content.split.media == gradient}}background-image:linear-gradient(135deg,var(--cm-color-primary),var(--cm-color-accent)){{/if}}
+{{#if content.split.media == gradient}}background-image:linear-gradient(135deg,var(--cm-color-primary),var(--cm-color-accent));{{#if content.background.source == own}}{{#if content.background.type == gradient}}background-image:var(--cm-bg-image);{{/if}}{{/if}}{{/if}}
 }
 {{#if content.split.side == end}}
 {{root}}{padding-inline-end:calc({{media_ratio}} + var(--cm-space))}

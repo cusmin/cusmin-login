@@ -343,7 +343,7 @@
 			if (!v) write(null);
 			else if (Core.normHex(v)) write(Core.normHex(v));
 			else return;
-			// The same color can show on two subtabs (primary on Colors and Background): keep both in step.
+			// Keep any other field editing this same color in step.
 			colorRows.forEach(function (r) { if (r !== row && r._path === path && r.isConnected) r._draw(); });
 			if (c[3]) c[3]();
 		});
@@ -373,8 +373,13 @@
 		return get('background.source') === 'own' ? get('background.type') || 'color' : brandValue('background.type') || 'color';
 	}
 
+	function gradientKey(stop, fallback) {
+		return get('background.source') === 'own' && get('background.' + stop) ? stop : fallback;
+	}
+
 	// A color by key for the contrast check: the brand colors, and the colors of this screen's fields and link box.
 	function color(key) {
+		if (key === 'start_color' || key === 'end_color') return get('background.' + key);
 		if (key === 'input_text') return get('fields.text_color') || effective('colors.text');
 		if (key === 'input_bg') return get('fields.background_color') || effective('colors.surface');
 		if (key === 'links_box') return get('links.box_color') || effective('colors.surface');
@@ -403,7 +408,7 @@
 		if (layout === 'split') {
 			out.push(['text', 'background', __('Text beside the form')]);
 		} else if (layout === 'classic' && textLogo()) {
-			if (grad) out.push(['text', 'primary', __('The name on the gradient start')], ['text', 'accent', __('The name on the gradient end')]);
+			if (grad) out.push(['text', gradientKey('start_color', 'primary'), __('The name on the gradient start')], ['text', gradientKey('end_color', 'accent'), __('The name on the gradient end')]);
 			else if (bgType() !== 'image') out.push(['text', 'background', __('The name on the background')]);
 		}
 		out.push(['input_text', 'input_bg', __('Text in the fields')]);
@@ -426,7 +431,7 @@
 	function linkSurfaces(grad) {
 		if (get('layout') !== 'classic') return [['surface', __('%s in the box')]];
 		if (get('links.box') !== false) return [[get('links.box_color') ? 'links_box' : 'surface', __('%s on its box')]];
-		if (grad) return [['primary', __('%s on the gradient start')], ['accent', __('%s on the gradient end')]];
+		if (grad) return [[gradientKey('start_color', 'primary'), __('%s on the gradient start')], [gradientKey('end_color', 'accent'), __('%s on the gradient end')]];
 		return bgType() === 'image' ? [] : [['background', __('%s on the background')]];
 	}
 	var contrastBox = el('div', { class: 'cm-contrast', 'aria-live': 'polite' });
@@ -516,6 +521,7 @@
 		} else {
 			put('background.source', 'own');
 			put('background.type', mode);
+			if (mode === 'gradient') put('split.media', 'brand.background');
 			if (mode === 'image' && get('background.overlay') === undefined) put('background.overlay', 0);
 		}
 		changed();
@@ -527,10 +533,13 @@
 		var split = get('layout') === 'split';
 		bgBox.hidden = mode === 'brand' && !split;
 		if (mode === 'image') bgBox.appendChild(imagePicker('background.image_id', __('Picture')));
-		// A gradient goes from the primary color to the accent color, top left to bottom right, as in the full edition.
 		if (mode === 'gradient') {
-			bgBox.appendChild(colorRow(['primary', __('Start color'), __('Also buttons and links')]));
-			bgBox.appendChild(colorRow(['accent', __('End color'), '']));
+			bgBox.appendChild(colorRow(['start_color', __('Start color'), '', null, {
+				path: 'background.start_color', fallback: function () { return color('primary'); }
+			}]));
+			bgBox.appendChild(colorRow(['end_color', __('End color'), '', null, {
+				path: 'background.end_color', fallback: function () { return color('accent'); }
+			}]));
 			return;
 		}
 		if (mode !== 'brand' && !split) bgBox.appendChild(colorRow(['background', __('Color'), mode === 'image' ? __('Shows while the picture loads') : '']));
