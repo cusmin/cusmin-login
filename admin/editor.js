@@ -11,7 +11,9 @@
 	var cfg = window.CusminLoginEditor;
 	var Core = window.CusminCore;
 	var root = document.getElementById('cusmin-login-app');
-	if (!cfg || !Core || !root) return;
+	// Core's editor toolkit (admin/cusmin-editor.js): Editor.php loads it, from this plugin's own core copy if need be.
+	var E = window.CusminEditor;
+	if (!cfg || !Core || !root || !E) return;
 
 	var data = window.CusminCoreData || {};
 	var lib = Core.create(data);
@@ -65,41 +67,12 @@
 
 	// ---------- small helpers ----------
 
-	function el(tag, attrs, children) {
-		var n = document.createElement(tag);
-		Object.keys(attrs || {}).forEach(function (k) {
-			var v = attrs[k];
-			if (v === null || v === undefined || v === false) return;
-			if (k === 'class') n.className = v;
-			else if (k === 'text') n.textContent = v;
-			else if (k.slice(0, 2) === 'on' && typeof v === 'function') n.addEventListener(k.slice(2), v);
-			else if (k === 'value') n.value = v;
-			else if (k === 'checked') n.checked = !!v;
-			else n.setAttribute(k, v === true ? '' : v);
-		});
-		[].concat(children || []).forEach(function (c) {
-			if (c === null || c === undefined || c === false) return;
-			n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
-		});
-		return n;
-	}
-
+	var el = E.el;
+	var field = E.field;
 	var uid = 0;
-	function field(label, control, help) {
-		var id = control.id || 'cm-f' + ++uid;
-		control.id = id;
-		return el('div', { class: 'cm-field' }, [
-			el('label', { for: id, text: label }),
-			control,
-			help ? el('p', { class: 'cm-help', text: help }) : null
-		]);
-	}
 
 	// Every control knows its setting (data-path): core's help puts its "?" there.
-	function mark(node, path) {
-		node.setAttribute('data-path', path);
-		return node;
-	}
+	var mark = E.mark;
 
 	function clone(v) {
 		return JSON.parse(JSON.stringify(v));
@@ -139,42 +112,8 @@
 		return t === undefined ? brandValue(path) : t;
 	}
 
-	// The REST root may carry a query string (no pretty permalinks): then the path joins with "&".
-	function restUrl(path) {
-		var r = cfg.rest.root;
-		if (r.indexOf('?') !== -1) path = path.replace('?', '&');
-		return r + path;
-	}
-
-	function request(opts) {
-		opts.url = restUrl(opts.path);
-		delete opts.path;
-		opts.headers = Object.assign({ 'X-WP-Nonce': cfg.rest.nonce }, opts.headers || {});
-		if (api) {
-			opts.parse = false;
-			return api(opts).then(handle, function (res) {
-				return res && typeof res.json === 'function' ? handle(res) : Promise.reject(res);
-			});
-		}
-		var init = { method: opts.method || 'GET', headers: opts.headers, credentials: 'same-origin' };
-		if (opts.data !== undefined) {
-			init.body = JSON.stringify(opts.data);
-			init.headers['Content-Type'] = 'application/json';
-		}
-		return fetch(opts.url, init).then(handle);
-	}
-
-	function handle(res) {
-		return res.json().then(function (body) {
-			if (!res.ok) {
-				var err = new Error((body && body.message) || __('The request failed.'));
-				err.data = body;
-				err.status = res.status;
-				throw err;
-			}
-			return { body: body, etag: res.headers.get('ETag') };
-		});
-	}
+	// The REST root may carry a query string (no pretty permalinks): the toolkit joins it with "&".
+	var request = E.rest(cfg.rest, __('The request failed.'));
 
 	// ---------- compiling ----------
 
@@ -236,11 +175,7 @@
 	// Core's layout for every Cusmin screen (cusmin-ui.js 1.2): subtabs under the page's tabs, the
 	// settings and the preview side by side, Save at the bottom. An older core copy: the same markup.
 	var UI = window.CusminUi || {};
-	var submit = UI.submit ? UI.submit(__('Save'), save) : (function () {
-		var b = el('button', { type: 'button', class: 'button button-primary', text: __('Save'), onclick: save });
-		var s = el('span', { class: 'cm-submit-status', role: 'status', 'aria-live': 'polite' });
-		return { node: el('p', { class: 'submit cm-submit' }, [b, s]), button: b, status: s };
-	})();
+	var submit = E.submit(__('Save'), save);
 	var saveBtn = submit.button;
 	var status = submit.status;
 	var notice = el('div', { class: 'cm-notice', role: 'status', 'aria-live': 'polite' });
@@ -307,7 +242,7 @@
 	function check(path, label, help) {
 		return mark(el('div', { class: 'cm-field' }, [
 			el('label', { class: 'cm-check' }, [
-				el('input', { type: 'checkbox', checked: get(path) !== false, onchange: function (e) { set(path, e.target.checked); } }),
+				el('input', { type: 'checkbox', class: 'cm-switch', checked: get(path) !== false, onchange: function (e) { set(path, e.target.checked); } }),
 				' ' + label
 			]),
 			help ? el('p', { class: 'cm-help', text: help }) : null
@@ -317,7 +252,7 @@
 	function flag(path, label) {
 		return mark(el('div', { class: 'cm-field' }, [
 			el('label', { class: 'cm-check' }, [
-				el('input', { type: 'checkbox', checked: get(path) === true, onchange: function (e) { set(path, e.target.checked); } }),
+				el('input', { type: 'checkbox', class: 'cm-switch', checked: get(path) === true, onchange: function (e) { set(path, e.target.checked); } }),
 				' ' + label
 			])
 		]), path);
@@ -532,38 +467,7 @@
 	// Switching only hides panes: every field keeps what was typed.
 	var SUB = 'cusminLoginSubtab';
 	function startSubtabs() {
-		if (UI.subtabs) {
-			UI.subtabs(nav, { remember: SUB });
-			return;
-		}
-		// An older core copy: the same, here.
-		function show(id, remember) {
-			if (!tabs.some(function (t) { return t.id === id; })) id = tabs[0].id;
-			tabs.forEach(function (t) {
-				var on = t.id === id;
-				t.pane.hidden = !on;
-				t.btn.classList.toggle('cm-subtab-active', on);
-				t.btn.setAttribute('aria-selected', on ? 'true' : 'false');
-				t.btn.setAttribute('tabindex', on ? '0' : '-1');
-			});
-			if (remember) {
-				try { window.sessionStorage.setItem(SUB, id); } catch (e) { /* only the open subtab is forgotten */ }
-			}
-		}
-		tabs.forEach(function (t, i) {
-			t.btn.addEventListener('click', function () { show(t.id, true); });
-			t.btn.addEventListener('keydown', function (e) {
-				var next = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-				if (!next) return;
-				e.preventDefault();
-				var n = tabs[(i + next + tabs.length) % tabs.length];
-				show(n.id, true);
-				n.btn.focus();
-			});
-		});
-		var remembered = '';
-		try { remembered = window.sessionStorage.getItem(SUB) || ''; } catch (e) { remembered = ''; }
-		show(remembered, false);
+		E.subtabs(nav, tabs, SUB);
 	}
 
 	// Layout.
@@ -858,55 +762,34 @@
 	}
 
 	function say(text, kind) {
-		if (UI.notice) {
-			UI.notice(text, kind, { screen: root, dismissText: __('Dismiss this notice.') });
-			return;
-		}
-		notice.className = 'cm-notice' + (kind ? ' cm-notice-' + kind : '');
-		notice.textContent = text;
+		E.notice(text, kind, { screen: root, dismissText: __('Dismiss this notice.'), box: notice });
 	}
 
 	function save() {
-		if (state.busy) return;
-		var errors = lib.validate('login', state.doc);
-		if (errors.length) {
-			say(__('Some values are not valid:') + ' ' + errors.slice(0, 3).map(function (e) { return e.path + ' ' + e.message; }).join('; '), 'error');
-			return;
-		}
-		state.busy = true;
-		saveBtn.disabled = true;
-		say(__('Saving…'));
-		request({ path: 'documents/login?source=editor', method: 'PUT', data: state.doc, headers: { 'If-Match': state.etag } })
-			.then(function (r) {
+		E.save({
+			state: state,
+			button: saveBtn,
+			say: say,
+			errors: state.busy ? [] : lib.validate('login', state.doc),
+			invalid: function (list) { return __('Some values are not valid:') + ' ' + list; },
+			saving: __('Saving…'),
+			send: function () {
+				return request({ path: 'documents/login?source=editor', method: 'PUT', data: state.doc, headers: { 'If-Match': state.etag } });
+			},
+			done: function (r) {
 				state.doc = normalize(Core.merge(defaults, r.body));
 				state.saved = JSON.stringify(state.doc);
 				state.etag = r.etag || state.etag;
 				cfg.loginStored = true;
 				say(__('Saved. The login page now looks like this.'), 'success');
 				changed();
-			})
-			.catch(function (e) {
-				say(e.status === 412 ? __('The login design was changed somewhere else since you opened this page. Reload to see it (your changes here are not saved).') : e.message, 'error');
-			})
-			.then(function () {
-				state.busy = false;
-				saveBtn.disabled = false;
-			});
+			},
+			conflict: __('The login design was changed somewhere else since you opened this page. Reload to see it (your changes here are not saved).')
+		});
 	}
 
-	document.addEventListener('keydown', function (e) {
-		if ((e.metaKey || e.ctrlKey) && e.key === 's' && !panelHidden()) {
-			e.preventDefault();
-			save();
-		}
-	});
-
-	window.addEventListener('beforeunload', function (e) {
-		if (dirty()) {
-			e.preventDefault();
-			e.returnValue = '';
-		}
-	});
+	E.saveKey(save, function () { return !panelHidden(); });
+	E.leave(dirty);
 
 	// ---------- Design, History and Settings ----------
 
@@ -933,6 +816,14 @@
 		[].forEach.call(document.querySelectorAll('.cm-login-tabs'), function (n) { n.classList.toggle('cm-tabs-flush', id === 'design'); });
 		if (id === 'design') fit();
 	}
+	// Core 1.2 does the switching (CusminUi.panels); an older core copy leaves it to the code below.
+	var pageNav = document.querySelector('.cm-login-tabs[data-cm-panels]');
+	if (pageNav && window.CusminUi && window.CusminUi.panels) {
+		window.CusminUi.panels(pageNav, { onChange: function (id) { if (id === 'design') fit(); } });
+	} else {
+		fallbackTabs();
+	}
+	function fallbackTabs() {
 	[].forEach.call(pageTabs, function (t) {
 		t.addEventListener('click', function (e) {
 			e.preventDefault();
@@ -943,6 +834,7 @@
 	});
 	window.addEventListener('hashchange', function () { showTab(window.location.hash.slice(1)); });
 	showTab(window.location.hash.slice(1));
+	}
 
 	// ---------- start ----------
 

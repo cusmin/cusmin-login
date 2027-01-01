@@ -4,6 +4,7 @@
 /.gitattributes
 /.wordpress-org
 /wporg.json
+/core.json
 /README.md
 /CHANGELOG.md
 /bin

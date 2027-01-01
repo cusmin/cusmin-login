@@ -92,6 +92,7 @@ Its settings are deleted. Your login design and its history stay, so installing 
 * New: colors for the fields, for the links under the form and their hover, for the split layout's form half, and for the classic links box.
 * New: show or hide "Register", your own "Go to site" text and your own registration page.
 * New: History and Settings tabs, with restore, export, import and reset.
+* New: the Settings tab lists the other Cusmin plugins, with Activate or Install & activate on a click.
 * New: a contrast check, and a safe fallback to the WordPress login page.
 * New: "Use default colors" clears this screen's own colors, so it follows your brand, then WordPress.
 * New: nothing on the login page changes until you save your first design.

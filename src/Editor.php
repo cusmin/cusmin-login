@@ -98,6 +98,9 @@ final class Editor {
 		$bar = array(
 			'label' => __( 'Login screen sections', 'cusmin-login' ),
 			'class' => 'cm-login-tabs',
+			// Core 1.2 switches the panels (data-cm-panel), the hash and the line under the heading.
+			'panels' => true,
+			'hints'  => self::hints(),
 		);
 		if ( Legacy::has( Standard::class, 'tabs' ) ) {
 			Standard::tabs( $tabs, 'design', $bar );
@@ -109,14 +112,14 @@ final class Editor {
 			echo '</nav>';
 		}
 
-		echo '<div class="cm-login-panel" data-panel="design">';
+		echo '<div class="cm-login-panel" data-panel="design" data-cm-panel="design" data-cm-flush>';
 		echo '<div id="cusmin-login-app" class="cm-login-editor"><p>' . esc_html__( 'Loading…', 'cusmin-login' ) . '</p>';
 		echo '<noscript><p>' . esc_html__( 'The login screen editor needs JavaScript.', 'cusmin-login' ) . '</p></noscript></div>';
 		echo '</div>';
-		echo '<section class="cm-card cm-login-panel" data-panel="history" hidden>';
+		echo '<section class="cm-card cm-login-panel" data-panel="history" data-cm-panel="history" hidden>';
 		Standard::history( Plugin::SLUG );
 		echo '</section>';
-		echo '<section class="cm-card cm-login-panel" data-panel="settings" hidden>';
+		echo '<section class="cm-card cm-login-panel" data-panel="settings" data-cm-panel="settings" hidden>';
 		Standard::settings( Plugin::SLUG, __( 'the login design and its history', 'cusmin-login' ) );
 		echo '</section>';
 		echo '</div>';
@@ -132,8 +135,15 @@ final class Editor {
 		if ( Legacy::has( Ui::class, 'enqueue_color' ) ) {
 			Ui::enqueue_color();
 		}
+		// Core's editor toolkit (save, notices, subtabs, leave warning). An older core copy that won
+		// the load may not have it; the copy bundled with this plugin is used then.
+		if ( Legacy::has( Ui::class, 'enqueue_editor' ) ) {
+			Ui::enqueue_editor();
+		} elseif ( ! wp_script_is( 'cusmin-editor', 'registered' ) ) {
+			wp_register_script( 'cusmin-editor', plugins_url( 'lib/cusmin-core/admin/cusmin-editor.js', CUSMIN_LOGIN_FILE ), wp_script_is( Ui::HANDLE, 'registered' ) ? array( Ui::HANDLE ) : array(), CUSMIN_LOGIN_VERSION, true );
+		}
 		wp_enqueue_media();
-		$deps = array( 'cusmin-core', 'wp-api-fetch', 'wp-i18n' );
+		$deps = array( 'cusmin-core', 'wp-api-fetch', 'wp-i18n', 'cusmin-editor' );
 		foreach ( array( 'cusmin-views', Ui::HANDLE, 'cusmin-color' ) as $handle ) {
 			if ( wp_script_is( $handle, 'registered' ) ) {
 				$deps[] = $handle;

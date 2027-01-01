@@ -104,6 +104,14 @@ final class Front {
 		return '' !== self::css() || Preview::active();
 	}
 
+	/**
+	 * Whether this plugin owns the login page: a design is saved (or previewed). Paused or in safe mode
+	 * it still owns it, and the page is the WordPress default; other plugins (AGCA) step aside.
+	 */
+	public static function owns() {
+		return Plugin::stored() || Preview::active();
+	}
+
 	/** The wp-login.php action of this request, as WordPress reads it. */
 	public static function action() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
